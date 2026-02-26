@@ -1,1 +1,8 @@
 /* App-specific styles */
+
+.loading {
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--color-text-dim);
+  font-size: 14px;
+}
