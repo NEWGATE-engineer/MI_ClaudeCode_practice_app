@@ -1,0 +1,76 @@
+# StudyQuest — ボスバトル型 学習ToDoアプリ
+
+テスト日を「ボス戦」に見立て、日々の勉強タスクをこなしてボスを倒す RPG 風の学習管理アプリ。
+
+## 技術スタック
+
+| レイヤー | 技術 |
+|----------|------|
+| フロントエンド | React + TypeScript (Vite) |
+| スタイリング | CSS Modules |
+| バックエンド | Express + TypeScript |
+| ORM | Drizzle ORM |
+| データベース | SQLite (better-sqlite3) |
+
+## セットアップ
+
+```bash
+# 依存インストール
+npm install
+
+# 開発サーバー起動（server:3456 + client:5173）
+npm run dev
+```
+
+初回起動時に `server/data/study-quest.db` が自動生成されます。
+
+### シードデータ投入（任意）
+
+```bash
+npx -w server tsx src/db/seed.ts
+```
+
+## プロジェクト構成
+
+```
+├── server/           # Express API
+│   └── src/
+│       ├── db/       # Drizzle スキーマ・DB接続
+│       ├── routes/   # API エンドポイント
+│       └── utils/    # XP計算・ボスHP処理
+├── client/           # React SPA
+│   └── src/
+│       ├── api/      # APIクライアント
+│       ├── components/
+│       │   ├── boss/     # ボス関連
+│       │   ├── layout/   # ヘッダー・タブ
+│       │   ├── player/   # プレイヤーステータス
+│       │   └── task/     # タスク関連
+│       ├── hooks/    # カスタムフック
+│       ├── styles/   # テーマ定数
+│       └── types/    # 型定義
+└── docs/             # 設計ドキュメント
+```
+
+## API エンドポイント
+
+| メソッド | パス | 概要 |
+|----------|------|------|
+| GET | `/api/player` | プレイヤー情報取得 |
+| POST | `/api/player` | プレイヤー作成 |
+| PATCH | `/api/player` | プレイヤー更新 |
+| GET | `/api/tasks` | タスク一覧 |
+| POST | `/api/tasks` | タスク追加 |
+| PATCH | `/api/tasks/:id/complete` | タスク完了（XP獲得・ボスダメージ） |
+| DELETE | `/api/tasks/:id` | タスク削除 |
+| GET | `/api/bosses` | ボス一覧 |
+| POST | `/api/bosses` | ボス登録 |
+| DELETE | `/api/bosses/:id` | ボス削除 |
+| POST | `/api/bosses/check-expired` | 期限切れボス判定 |
+
+## ゲームシステム（MVP）
+
+- **XP**: タスク完了で 30XP 獲得
+- **レベルアップ**: 必要XP = `40 + 現在レベル × 20`
+- **ボスHP**: 紐づくタスク数 × 1（1タスク完了で1ダメージ）
+- **撃破**: HP が 0 になると勝利、期日超過で敗北
