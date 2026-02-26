@@ -77,6 +77,18 @@ cd server && npx drizzle-kit studio
 | DELETE | `/api/bosses/:id` | ボス削除 |
 | POST | `/api/bosses/check-expired` | 期限切れボス判定 |
 
+## データのリフレッシュ
+
+DBを初期状態（空）に戻したい場合：
+
+```bash
+rm server/data/study-quest.db*
+npx drizzle-kit push
+```
+
+1. SQLiteのDBファイルを削除
+2. `drizzle-kit push` でスキーマからテーブルを再作成
+
 ## ゲームシステム（MVP）
 
 - **XP**: タスク完了で 30XP 獲得
