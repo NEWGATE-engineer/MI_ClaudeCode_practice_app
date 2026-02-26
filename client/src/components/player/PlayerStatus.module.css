@@ -5,6 +5,17 @@
   margin-bottom: 12px;
 }
 
+.layout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stats {
+  flex: 1;
+  min-width: 0;
+}
+
 .info {
   display: flex;
   justify-content: space-between;
