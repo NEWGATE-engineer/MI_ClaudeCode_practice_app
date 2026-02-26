@@ -77,6 +77,19 @@ cd server && npx drizzle-kit studio
 | DELETE | `/api/bosses/:id` | ボス削除 |
 | POST | `/api/bosses/check-expired` | 期限切れボス判定 |
 
+## テスト
+
+```bash
+# 全テスト実行（server + client）
+npm test
+
+# ワークスペースごとに実行
+npm test -w server
+npm test -w client
+```
+
+テストフレームワークは Vitest を使用。テストファイルは対象ファイルと同じディレクトリに `*.test.ts` として配置。
+
 ## データのリフレッシュ
 
 DBを初期状態（空）に戻したい場合：
