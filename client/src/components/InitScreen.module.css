@@ -1,0 +1,37 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--color-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.card {
+  background: var(--color-panel);
+  border: 3px solid var(--color-border);
+  padding: 32px 24px;
+  text-align: center;
+  width: 90%;
+  max-width: 400px;
+}
+
+.title {
+  font-family: var(--font-japanese);
+  font-size: 20px;
+  color: var(--color-gold);
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: var(--color-text-dim);
+  margin-bottom: 20px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

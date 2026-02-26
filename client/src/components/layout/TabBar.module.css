@@ -1,0 +1,35 @@
+.tabBar {
+  display: flex;
+  gap: 0;
+  margin-bottom: 12px;
+}
+
+.tab {
+  flex: 1;
+  font-family: var(--font-japanese);
+  font-size: 13px;
+  padding: 10px 0;
+  background: var(--color-panel);
+  color: var(--color-text-dim);
+  border: 2px solid var(--color-accent);
+  cursor: pointer;
+  transition: all 0.1s;
+}
+
+.tab:first-child {
+  border-right: 1px solid var(--color-accent);
+}
+
+.tab:last-child {
+  border-left: 1px solid var(--color-accent);
+}
+
+.tab:hover {
+  color: var(--color-text);
+}
+
+.tab.active {
+  background: var(--color-accent);
+  color: var(--color-gold);
+  border-color: var(--color-border);
+}
