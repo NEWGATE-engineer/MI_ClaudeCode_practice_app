@@ -18,11 +18,12 @@
 # 依存インストール
 npm install
 
+# DB セットアップ（初回のみ）
+cd server && npx drizzle-kit push && cd ..
+
 # 開発サーバー起動（server:3456 + client:5173）
 npm run dev
 ```
-
-初回起動時に `server/data/study-quest.db` が自動生成されます。
 
 ### シードデータ投入（任意）
 
