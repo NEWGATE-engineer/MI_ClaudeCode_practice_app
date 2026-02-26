@@ -31,6 +31,14 @@ npm run dev
 npx -w server tsx src/db/seed.ts
 ```
 
+### DB 確認（Drizzle Studio）
+
+```bash
+cd server && npx drizzle-kit studio
+```
+
+ブラウザで `https://local.drizzle.studio` を開くとテーブルの閲覧・編集ができます。
+
 ## プロジェクト構成
 
 ```
