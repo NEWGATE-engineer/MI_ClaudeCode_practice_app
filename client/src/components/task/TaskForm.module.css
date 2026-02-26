@@ -1,0 +1,16 @@
+.form {
+  background: var(--color-panel);
+  border: 3px solid var(--color-border);
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.row:last-child {
+  margin-bottom: 0;
+}
