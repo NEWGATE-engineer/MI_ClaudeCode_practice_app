@@ -1,17 +1,25 @@
+// ============================================================
+// シードスクリプト（開発用の初期データ投入）
+// npx tsx src/db/seed.ts で実行して、テスト用データを DB に挿入する
+// ============================================================
 import { db } from "./index.js";
 import { players, bosses, tasks } from "./schema.js";
 import { v4 as uuid } from "uuid";
 
+// --- 日付ヘルパー関数 ---
+// 今日の日付を "YYYY-MM-DD" 形式で返す
 function today(): string {
   return new Date().toISOString().split("T")[0];
 }
 
+// 今日から n 日後の日付を返す
 function daysFromNow(days: number): string {
   const d = new Date();
   d.setDate(d.getDate() + days);
   return d.toISOString().split("T")[0];
 }
 
+// 今日から n 日前の日付を返す
 function daysAgo(days: number): string {
   const d = new Date();
   d.setDate(d.getDate() - days);
@@ -21,7 +29,7 @@ function daysAgo(days: number): string {
 async function seed(): Promise<void> {
   console.log("Seeding database...");
 
-  // プレイヤー（Lv.3, XP 少し溜まった状態）
+  // --- プレイヤー（Lv.3, XP 少し溜まった状態） ---
   await db.insert(players).values({
     id: "player-1",
     name: "勇者",
@@ -33,7 +41,7 @@ async function seed(): Promise<void> {
     createdAt: new Date().toISOString(),
   });
 
-  // ボス1: active（5日後の期末テスト）
+  // --- ボス1: active（5日後の期末テスト、まだ HP が残っている） ---
   const boss1Id = uuid();
   await db.insert(bosses).values({
     id: boss1Id,
@@ -45,7 +53,7 @@ async function seed(): Promise<void> {
     createdAt: new Date().toISOString(),
   });
 
-  // ボス2: defeated（過去に撃破済み）
+  // --- ボス2: defeated（過去に撃破済み） ---
   const boss2Id = uuid();
   await db.insert(bosses).values({
     id: boss2Id,
@@ -57,7 +65,7 @@ async function seed(): Promise<void> {
     createdAt: new Date().toISOString(),
   });
 
-  // ボス3: failed（期限切れ）
+  // --- ボス3: failed（期限切れで敗北） ---
   const boss3Id = uuid();
   await db.insert(bosses).values({
     id: boss3Id,
@@ -69,7 +77,7 @@ async function seed(): Promise<void> {
     createdAt: new Date().toISOString(),
   });
 
-  // タスク: boss1 に紐づく（未完了 3件、完了 2件）
+  // --- タスク: boss1 に紐づく（未完了 3件、完了 2件） ---
   const now = new Date().toISOString();
 
   await db.insert(tasks).values([
@@ -122,7 +130,7 @@ async function seed(): Promise<void> {
     },
   ]);
 
-  // タスク: boss2 に紐づく（全完了）
+  // --- タスク: boss2 に紐づく（全完了 → ボス撃破） ---
   await db.insert(tasks).values([
     {
       id: uuid(),
@@ -156,7 +164,7 @@ async function seed(): Promise<void> {
     },
   ]);
 
-  // タスク: ボス紐づけなし
+  // --- タスク: ボス紐づけなし（フリータスク） ---
   await db.insert(tasks).values({
     id: uuid(),
     title: "自由研究のテーマ考える",
@@ -170,6 +178,7 @@ async function seed(): Promise<void> {
   console.log("Seed completed!");
 }
 
+// スクリプト実行
 seed().catch((err) => {
   console.error("Seed failed:", err);
   process.exit(1);

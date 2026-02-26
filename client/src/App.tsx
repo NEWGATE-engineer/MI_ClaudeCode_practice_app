@@ -1,3 +1,7 @@
+// ============================================================
+// App コンポーネント（アプリケーションのルート）
+// 全体の状態管理・データ取得・画面切り替えを担当する
+// ============================================================
 import { useState, useEffect, useCallback } from "react";
 import "./App.css";
 import { usePlayer } from "./hooks/usePlayer";
@@ -13,10 +17,13 @@ import { BossForm } from "./components/boss/BossForm";
 import { BossList } from "./components/boss/BossList";
 
 function App() {
-  const [activeTab, setActiveTab] = useState<"home" | "boss">("home");
-  const [levelUpFlash, setLevelUpFlash] = useState(false);
-  const [initialized, setInitialized] = useState(false);
+  // --- ローカル状態 ---
+  const [activeTab, setActiveTab] = useState<"home" | "boss">("home"); // 現在選択中のタブ
+  const [levelUpFlash, setLevelUpFlash] = useState(false);             // レベルアップ演出フラグ
+  const [initialized, setInitialized] = useState(false);               // 初期データ取得完了フラグ
 
+  // --- カスタムフックからデータ・操作関数を取得 ---
+  // usePlayer: プレイヤーデータの取得・作成・更新
   const {
     player,
     isLoading: playerLoading,
@@ -26,6 +33,7 @@ function App() {
     setPlayer,
   } = usePlayer();
 
+  // useTasks: タスクの CRUD 操作
   const {
     tasks,
     isLoading: tasksLoading,
@@ -36,6 +44,7 @@ function App() {
     deleteTask,
   } = useTasks();
 
+  // useBosses: ボスの CRUD + 期限切れチェック
   const {
     bosses,
     isLoading: bossesLoading,
@@ -47,68 +56,78 @@ function App() {
     setBosses,
   } = useBosses();
 
-  // App startup
+  // --- アプリ起動時の初期化処理 ---
+  // プレイヤー・ボス・タスクのデータを順番に取得する
   const initialize = useCallback(async (): Promise<void> => {
     await fetchPlayer();
-    await checkExpired();
+    await checkExpired();  // 期限切れボスのステータスを更新
     await fetchBosses();
     await fetchTasks();
-    setInitialized(true);
+    setInitialized(true);  // すべて取得できたら初期化完了
   }, [fetchPlayer, checkExpired, fetchBosses, fetchTasks]);
 
+  // コンポーネントマウント時に一度だけ初期化を実行
   useEffect(() => {
     initialize();
   }, [initialize]);
 
-  // Task complete handler
+  // --- タスク完了ハンドラー ---
+  // タスクを完了 → XP獲得 → レベルアップ判定 → ボスダメージ計算
+  // これらをまとめて処理し、UIを更新する
   const handleCompleteTask = async (taskId: string): Promise<void> => {
     try {
       const result = await completeTask(taskId);
+      // サーバーから返ってきた最新のプレイヤーデータで UI を更新
       setPlayer(result.player);
 
+      // ボスにダメージが入った場合、該当ボスの情報を更新
       if (result.boss) {
         setBosses((prev) =>
           prev.map((b) => (b.id === result.boss!.id ? result.boss! : b))
         );
       }
 
+      // レベルアップした場合、1秒間の金色フラッシュ演出を再生
       if (result.leveledUp) {
         setLevelUpFlash(true);
         setTimeout(() => setLevelUpFlash(false), 1000);
       }
 
+      // ボスを撃破した場合、アラートで通知
       if (result.bossDefeated) {
         alert("ボスを撃破した！");
       }
     } catch {
-      // error is handled by useTasks hook
+      // エラーは useTasks フック内で処理される
     }
   };
 
-  // Task add handler
+  // --- タスク追加ハンドラー ---
   const handleAddTask = async (
     title: string,
     bossId: string | null
   ): Promise<void> => {
     try {
       await addTask(title, bossId ?? undefined);
+      // タスク追加後にボス情報を再取得（HP上限が変わる可能性があるため）
       await fetchBosses();
     } catch {
-      // error is handled by useTasks hook
+      // エラーは useTasks フック内で処理される
     }
   };
 
-  // Task delete handler
+  // --- タスク削除ハンドラー ---
   const handleDeleteTask = async (taskId: string): Promise<void> => {
     try {
       await deleteTask(taskId);
+      // タスク削除後にボス情報を再取得（HP上限が変わる可能性があるため）
       await fetchBosses();
     } catch {
-      // error is handled by useTasks hook
+      // エラーは useTasks フック内で処理される
     }
   };
 
-  // Boss add handler
+  // --- ボス追加ハンドラー ---
   const handleAddBoss = async (
     name: string,
     dueDate: string
@@ -116,35 +135,38 @@ function App() {
     try {
       await addBoss(name, dueDate);
     } catch {
-      // error is handled by useBosses hook
+      // エラーは useBosses フック内で処理される
     }
   };
 
-  // Boss delete handler
+  // --- ボス削除ハンドラー ---
   const handleDeleteBoss = async (bossId: string): Promise<void> => {
     try {
       await deleteBoss(bossId);
+      // ボス削除後にタスク一覧を再取得（紐づいていたタスクの表示更新のため）
       await fetchTasks();
     } catch {
-      // error is handled by useBosses hook
+      // エラーは useBosses フック内で処理される
     }
   };
 
-  // Player initialize handler
+  // --- プレイヤー初期化ハンドラー（初期画面から呼ばれる） ---
   const handleInitialize = async (name: string): Promise<void> => {
     await initializePlayer(name);
   };
 
-  // Loading state
+  // --- ローディング・エラー状態の集約 ---
   const isLoading = !initialized || playerLoading || tasksLoading || bossesLoading;
   const error = playerError || tasksError || bossesError;
 
-  // Show init screen if no player
+  // --- 条件に応じた画面切り替え ---
+
+  // プレイヤー未登録 → 初期化画面を表示
   if (initialized && !player) {
     return <InitScreen onInitialize={handleInitialize} />;
   }
 
-  // Loading
+  // データ読み込み中 → ローディング表示
   if (isLoading) {
     return (
       <div className="app">
@@ -154,14 +176,18 @@ function App() {
     );
   }
 
+  // --- メイン画面 ---
   return (
     <div className="app">
       <Header />
+      {/* プレイヤーステータス（キャラクター + レベル + XPバー） */}
       {player && (
         <PlayerStatus player={player} levelUpFlash={levelUpFlash} />
       )}
+      {/* タブ切り替えバー */}
       <TabBar activeTab={activeTab} onChangeTab={setActiveTab} />
 
+      {/* エラー表示（どのフックでエラーが出ても表示される） */}
       {error && (
         <div className="error-message">
           {error}
@@ -171,6 +197,7 @@ function App() {
         </div>
       )}
 
+      {/* ホームタブ: タスク入力フォーム + タスク一覧 */}
       {activeTab === "home" && (
         <>
           <TaskForm bosses={bosses} onSubmit={handleAddTask} />
@@ -183,6 +210,7 @@ function App() {
         </>
       )}
 
+      {/* ボス管理タブ: ボス追加フォーム + ボス一覧 */}
       {activeTab === "boss" && (
         <>
           <BossForm onSubmit={handleAddBoss} />

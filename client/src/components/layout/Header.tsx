@@ -1,3 +1,4 @@
+// アプリ上部に表示するヘッダーコンポーネント
 import styles from "./Header.module.css";
 
 export function Header() {
