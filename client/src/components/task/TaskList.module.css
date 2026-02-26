@@ -2,6 +2,20 @@
   background: var(--color-panel);
   border: 3px solid var(--color-border);
   padding: 8px 12px;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.list::-webkit-scrollbar-track {
+  background: var(--color-accent);
+}
+
+.list::-webkit-scrollbar-thumb {
+  background: var(--color-border);
 }
 
 .empty {
