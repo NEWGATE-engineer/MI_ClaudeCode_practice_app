@@ -44,18 +44,21 @@ cd server && npx drizzle-kit studio
 ```
 ├── server/           # Express API
 │   └── src/
-│       ├── db/       # Drizzle スキーマ・DB接続
+│       ├── db/       # Drizzle スキーマ・DB接続・シード
 │       ├── routes/   # API エンドポイント
-│       └── utils/    # XP計算・ボスHP処理
+│       └── utils/    # XP計算・ボスHP処理・テスト
 ├── client/           # React SPA
 │   └── src/
 │       ├── api/      # APIクライアント
+│       ├── assets/   # 静的ファイル
 │       ├── components/
 │       │   ├── boss/     # ボス関連
 │       │   ├── layout/   # ヘッダー・タブ
 │       │   ├── player/   # プレイヤーステータス
-│       │   └── task/     # タスク関連
+│       │   ├── task/     # タスク関連
+│       │   └── InitScreen.tsx  # 初期化画面
 │       ├── hooks/    # カスタムフック
+│       ├── sprites/  # ピクセルアートデータ・テスト
 │       ├── styles/   # テーマ定数
 │       └── types/    # 型定義
 └── docs/             # 設計ドキュメント
